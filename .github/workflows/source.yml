@@ -1,0 +1,52 @@
+name: Source checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Identify the checked-out source
+        run: |
+          git rev-parse HEAD
+          git rev-parse 'HEAD^{tree}'
+          git ls-files | wc -l
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+      - name: Install the locked environment
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r requirements.txt
+          python -m pip check
+      - name: Verify the source profile
+        run: |
+          python -IB tests/tree.py
+          python -IB tests/check.py
+          python -IB tools/manual.py
+          git diff --exit-code -- docs/Manual.html
+
+      - name: Launch the desktop on a virtual X11 display
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1 libegl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libxcb-render-util0 libxcb-randr0
+          QT_QPA_PLATFORM=xcb xvfb-run -a -s "-screen 0 1920x1080x24" python -IB - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path("app").resolve()))
+          import run
+          from PySide6.QtTest import QTest
+          app, window = run.create()
+          window.show()
+          assert app.platformName() == "xcb"
+          assert QTest.qWaitForWindowExposed(window, 5000)
+          assert window.in_welcome() and app.applicationVersion() == "1.0.0"
+          window.welcome.examples[0].click()
+          app.processEvents()
+          assert len(window.s.ids) == 3000
+          window.close()
+          print("PASS Qt xcb, Welcome and toy dimuon data")
+          PY
