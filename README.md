@@ -8,7 +8,7 @@ Explore event tables, reconstruct observables and fit particle spectra in a desk
 
 ## Run locally
 
-Use a graphical Linux session with CPython 3.12, venv and the system libraries for Qt. Start in the repository root. The first installation downloads wheels.
+Use a graphical Linux session with CPython 3.12, venv and the [system libraries for Qt](docs/ENVIRONMENT.md#ubuntu-2404-desktop-libraries). Start in the repository root. The first installation downloads wheels.
 
 ```bash
 python3.12 -m venv .venv

@@ -6,6 +6,17 @@ Qt needs a graphical session and system libraries for its display plugin. On Lin
 
 The source launcher keeps preferences under `$XDG_CONFIG_HOME/hds-source` and data under `$XDG_DATA_HOME/hds-source`. The usual base directories are `~/.config` and `~/.local/share`. If set, HDS_RECOVERY_HOME overrides the recovery directory. A recovery copy is manually requested.
 
+## Ubuntu 24.04 desktop libraries
+
+A minimal installation may lack Qt dependencies even after pip finishes successfully. If importing QtWidgets reports a missing `libEGL.so.1`, install `libegl1` before launching HDS or running the tests. On Ubuntu 24.04 the native packages for the tested X11 setup can be installed with
+
+```bash
+sudo apt-get update
+sudo apt-get install libegl1 libgl1 libx11-xcb1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xkb1 libxcb-render-util0 libxcb-randr0 libxcb-xfixes0 libxcb-sync1 libdbus-1-3 libfontconfig1
+```
+
+Run HDS as your normal desktop user. The CI runner also uses Xvfb, xauth and DejaVu fonts for a virtual screen. Those test tools are optional on a graphical desktop.
+
 ## Optional reference inputs
 
 The default source launch needs only the supplied tutorial tables. If you already have lawful access to a compatible 1.0.0 application data directory, pass its **app** folder to the launcher or test runner.
