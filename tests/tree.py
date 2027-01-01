@@ -41,7 +41,7 @@ stem = "HDS-Tool-Lab-01"
 archive = book / (stem + ".zip")
 required.update({"exercises/README.md", "exercises/SHA256SUMS", "exercises/" + archive.name})
 need(hashlib.sha256(archive.read_bytes()).hexdigest() ==
-     "6387587e0268b92bae80a8a04bf5213ffb376abfa41cec7ae62c2deadb1c0d4c",
+     "3f1f069e0fc6045abdc4528d848550cabf56080270ab18eed1a78604711cb37e",
      "Unexpected lab book archive")
 with ZipFile(archive) as z:
     for entry in z.namelist():

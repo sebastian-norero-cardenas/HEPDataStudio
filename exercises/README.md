@@ -1,10 +1,12 @@
 # Particle physics lab book
 
-**HEP Data Studio 1.0.0 · Teaching edition 01 · 93 exercises**
+**HEP Data Studio 1.0.0 · Teaching edition 01 · Integrated R2 · 93 exercises**
 
 Reconstruct transverse momentum from detector tracks, fit a dimuon resonance or test whether a simulated model survives a cross-section limit. Pick a question below or [look up a tool](COVERAGE.md). Each exercise comes with a hint and a separate answer you can reveal after trying it.
 
 [Download the interactive HTML](https://github.com/sebastian-norero-cardenas/HEPDataStudio/raw/refs/heads/main/exercises/HDS-Tool-Lab-01.html) · [Download the full ZIP](https://github.com/sebastian-norero-cardenas/HEPDataStudio/raw/refs/heads/main/exercises/HDS-Tool-Lab-01.zip) · [SHA-256 checksums](SHA256SUMS)
+
+In the Linux package, choose **Shift+F1 → Quick start → Lab book**. Type **T041** or **41** and press Enter. The search, the selected exercise and its download remain visible. Use **Reset** to restore the list. In reading mode use the index or Ctrl+F.
 
 ## Get started
 
