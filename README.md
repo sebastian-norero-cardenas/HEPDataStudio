@@ -4,21 +4,28 @@
 
 Start with an event table, reconstruct an observable and follow a selection through to a statistical fit. Inspect the rows behind a histogram bin, compare residuals and save a study that you can reopen.
 
-**Version 1.0.1** · Ubuntu 22.04 and 24.04 · x86-64 with AVX2
+**HEP Data Studio 1.0.1 is free for everyone**, including classroom, research and commercial users. Choose the installer for your operating system. Both editions run locally without a separate Python installation.
 
-**[Download the Linux installer (.deb, 11.58 MB)](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/download/v1.0.1/hep-data-studio_1.0.1-1_amd64.deb)** · [SHA256SUMS](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/download/v1.0.1/SHA256SUMS) · [Installation and removal](https://github.com/sebastian-norero-cardenas/HEPDataStudio/blob/v1.0.1/README.md) · [Release notes](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/tag/v1.0.1)
+| Desktop | Download | Verify | Installation guide |
+| --- | --- | --- | --- |
+| Windows 11 x64 | **[Windows installer (.msi)](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/download/v1.0.1-windows.1/HEP-Data-Studio-1.0.1-Windows-x64.msi)** | [SHA-256](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/download/v1.0.1-windows.1/SHA256SUMS-Windows.txt) | [Windows setup, repair and removal](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/tag/v1.0.1-windows.1) |
+| Ubuntu 22.04 or 24.04 x86-64 | **[Linux installer (.deb)](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/download/v1.0.1/hep-data-studio_1.0.1-1_amd64.deb)** | [SHA-256](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/download/v1.0.1/SHA256SUMS) | [Ubuntu setup and removal](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/tag/v1.0.1) |
 
-HEP Data Studio 1.0.1 is free to use for everyone, including educational, scientific and commercial users. Its application source is private. See the [English and Spanish license](https://github.com/sebastian-norero-cardenas/HEPDataStudio/blob/v1.0.1/LICENSE) and [component notices](https://github.com/sebastian-norero-cardenas/HEPDataStudio/blob/v1.0.1/NOTICES.md). Share the official download link.
+Both editions target 64-bit Intel or AMD processors with AVX2. First launch downloads verified dependencies. You can then work offline.
 
-Download the DEB and SHA256SUMS to the same empty folder. Open a terminal there and run
+**Windows** · Double-click the MSI, follow the wizard and open **HEP Data Studio** from Start. Allow 1.6 GB free. Select **Download** for the 224 MB setup. Windows testing used automated Windows Server runners. The MSI has no Authenticode signature. See the Windows guide for verification and system requirements.
+
+**Ubuntu** · Open the DEB with your graphical package installer or save it with the Linux checksum in the same empty folder and run
 
 ```bash
 sha256sum --check --strict SHA256SUMS && sudo apt install ./hep-data-studio_1.0.1-1_amd64.deb
 ```
 
-You can also open the DEB in Ubuntu’s graphical package installer. Start **HEP Data Studio** from Applications. The first launch downloads 241 MB of verified dependencies per account. Allow 1.5 GB of free space plus any Ubuntu packages. You can then work offline. No compilation or separate Python installation is required.
+Open **HEP Data Studio** from Applications. The first launch downloads 241 MB. Allow 1.5 GB free plus Ubuntu dependencies.
 
-**Looking for the historical edition?** This repository's main branch preserves the [1.0.0 source edition](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/tag/v1.0.0) under GPL-3.0-only and its [original Linux installer](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/tag/v1.0.0-linux.1). The automatic source archives on the 1.0.1 release page contain only the public distribution files.
+The application source for 1.0.1 is private. The automatic source archives for the 1.0.1 releases contain only public distribution files. See the [Windows license](https://github.com/sebastian-norero-cardenas/HEPDataStudio/blob/v1.0.1-windows.1/LICENSE), [Windows notices](https://github.com/sebastian-norero-cardenas/HEPDataStudio/blob/v1.0.1-windows.1/NOTICES.md), [Linux license](https://github.com/sebastian-norero-cardenas/HEPDataStudio/blob/v1.0.1/LICENSE) and [Linux notices](https://github.com/sebastian-norero-cardenas/HEPDataStudio/blob/v1.0.1/NOTICES.md). Share the official download links.
+
+**Looking for the historical edition?** This repository's main branch preserves the [1.0.0 source edition](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/tag/v1.0.0) under GPL-3.0-only and its [original Linux installer](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/tag/v1.0.0-linux.1).
 
 [First analysis](#first-analysis) · [93 exercises](exercises/README.md) · [Field guide](docs/Manual.html) · [Historical source setup](#run-locally) · [Citation](#cite-hep-data-studio)
 
@@ -85,9 +92,11 @@ A portable study may contain the original input rows. Review its contents before
 - Try the three [self-contained examples](docs/EXAMPLES.md) with simulated or calculated inputs. They require no external data.
 - Press **Shift+F1** or open the downloaded [offline field guide](docs/Manual.html) in a browser. It contains 23 guide sections and 11 worked exercises. Reproducing the numbered exercises requires their separate reference datasets. The three tutorial tables have different values.
 - [Reference mode](docs/ENVIRONMENT.md#optional-reference-inputs) enables the original studies when you have compatible local inputs. The source archive excludes these data, the standalone installer and the Python runtime.
-- Check 1.0.1 with `/usr/bin/hep-data-studio --self-test`. For the 1.0.0 source edition, run `.venv/bin/python -IB tests/check.py`. See the historical [verification scope](docs/VALIDATION.md), [distribution guide](docs/DISTRIBUTION.md), [release notes](CHANGELOG.md) and [contributing guidelines](CONTRIBUTING.md).
+- Check the Linux package with `/usr/bin/hep-data-studio --self-test`. For the 1.0.0 source edition, run `.venv/bin/python -IB tests/check.py`. See the historical [verification scope](docs/VALIDATION.md), [distribution guide](docs/DISTRIBUTION.md), [release notes](CHANGELOG.md) and [contributing guidelines](CONTRIBUTING.md).
 
 ## Cite HEP Data Studio
+
+**Native Windows application** · Norero Cárdenas, S. (2027). *HEP Data Studio* (Version 1.0.1, Windows x64) [Computer software]. [GitHub release](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/tag/v1.0.1-windows.1) · [Citation file](https://github.com/sebastian-norero-cardenas/HEPDataStudio/blob/v1.0.1-windows.1/CITATION.cff)
 
 **Native Linux application** · Norero Cárdenas, S. (2027). *HEP Data Studio* (Version 1.0.1, package 1.0.1-1) [Computer software]. [GitHub release](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/tag/v1.0.1) · [Citation file](https://github.com/sebastian-norero-cardenas/HEPDataStudio/blob/v1.0.1/CITATION.cff)
 
@@ -99,7 +108,7 @@ Part of the HEP Software Suite.
 
 For the historical source edition, use **Cite this repository** on GitHub or see the [citation guide](docs/CITING.md) and [CITATION.cff](CITATION.cff). Record the revision, input provenance and analysis settings alongside your result.
 
-Native 1.0.1 application · [Free-use license](https://github.com/sebastian-norero-cardenas/HEPDataStudio/blob/v1.0.1/LICENSE)
+Native 1.0.1 application · [Windows terms](https://github.com/sebastian-norero-cardenas/HEPDataStudio/blob/v1.0.1-windows.1/LICENSE) · [Linux terms](https://github.com/sebastian-norero-cardenas/HEPDataStudio/blob/v1.0.1/LICENSE)
 
 Historical 1.0.0 code · [GPL-3.0-only](LICENSE)
 
