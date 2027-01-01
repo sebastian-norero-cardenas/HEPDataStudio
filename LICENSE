@@ -1,6 +1,6 @@
 HEP Data Studio | Free use of the native application
 LicenseRef-HDS-Free-Use | Revision 1 | 1 January 2027
-Application 1.0.1 for Linux amd64 | HDS-GH-05
+Application 1.0.1 for Windows x64 | HDS-GH-06
 Rights holder of the original software: Sebastián Norero Cárdenas
 Official channel: https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases
 Contact: https://github.com/sebastian-norero-cardenas/HEPDataStudio/issues
@@ -19,7 +19,8 @@ deploy it internally for your organization.
 
 02  Original application and distribution
 
-This grant covers the original native application in the version above.
+This grant covers the original native application in the version above,
+including its Windows launcher and installer.
 The author retains the rights in the original application and its private
 source. The license grants no right to receive the private source.
 Obtain the application through the official channel, from the rights holder
@@ -40,7 +41,7 @@ original terms. Its lawful recipients keep their rights to copy, modify
 and redistribute it. This agreement imposes no conditions on that release.
 
 The independent licenses of third-party components and the separately
-licensed launcher, installer scripts and interactive reader govern those
+licensed guide and interactive reader govern those
 parts. Their terms prevail for those components. You may exercise all
 applicable rights, including copying, modification, replacement, relinking
 and reverse engineering to debug modifications to LGPL libraries. Nothing
@@ -59,7 +60,7 @@ provided without warranty. Mandatory rights and liabilities are preserved.
 
 HEP Data Studio | Uso gratuito de la aplicación nativa
 LicenseRef-HDS-Free-Use | Revisión 1 | 1 de enero de 2027
-Aplicación 1.0.1 para Linux amd64 | HDS-GH-05
+Aplicación 1.0.1 para Windows x64 | HDS-GH-06
 Titular del software original: Sebastián Norero Cárdenas
 Canal oficial: https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases
 Contacto: https://github.com/sebastian-norero-cardenas/HEPDataStudio/issues
@@ -80,7 +81,8 @@ mediante un despliegue interno de la organización.
 02  Aplicación propia y distribución
 
 Esta autorización corresponde a la aplicación nativa original de la
-versión indicada. El autor conserva los derechos sobre la aplicación
+versión indicada, incluido su iniciador e instalador para Windows.
+El autor conserva los derechos sobre la aplicación
 propia y su código fuente privado. La licencia no concede el derecho a
 recibir esas fuentes. Obtenga el programa a través del canal oficial,
 directamente del titular o mediante una instalación interna autorizada.
@@ -101,8 +103,7 @@ conserva sus condiciones originales. Sus destinatarios legítimos conservan
 sus derechos de copia, modificación y redistribución. Este acuerdo no
 impone condiciones sobre esa versión.
 
-Cada componente de terceros y los scripts de inicio e instalación y el
-lector interactivo se rigen por sus licencias independientes, que
+Cada componente de terceros, la guía y el lector interactivo se rigen por sus licencias independientes, que
 prevalecen respecto de esas partes. Se respetan los derechos aplicables
 de copia, modificación, sustitución, reenlace e ingeniería inversa para
 depurar modificaciones de las bibliotecas LGPL. Se preservan las
