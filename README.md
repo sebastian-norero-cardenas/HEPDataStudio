@@ -4,9 +4,19 @@
 
 Start with an event table, reconstruct an observable and follow a selection through to a statistical fit. Inspect the rows behind a histogram bin, compare residuals and save a study that you can reopen.
 
-**Version 1.0.0** · Source edition · Linux x86-64 · Python 3.12 · Qt 6
+**Version 1.0.0** · Ubuntu 22.04 and 24.04 · x86-64 with AVX2
 
-[Run locally](#run-locally) · [First analysis](#first-analysis) · [93 exercises](exercises/README.md) · [Field guide](docs/Manual.html) · [Verification](docs/VALIDATION.md) · [Citation](docs/CITING.md)
+**[Download the Ubuntu installer (.deb, 2.19 MB)](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/download/v1.0.0-linux.1/hep-data-studio_1.0.0-1_amd64.deb)** · [SHA256SUMS](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/download/v1.0.0-linux.1/SHA256SUMS) · [Installation and removal](docs/LINUX.md) · [Linux release notes](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/tag/v1.0.0-linux.1)
+
+Save both files in the same folder. Open a terminal there and run
+
+```bash
+sha256sum --check SHA256SUMS && sudo apt install ./hep-data-studio_1.0.0-1_amd64.deb
+```
+
+Open **HEP Data Studio** from Applications. The first launch downloads 241 MB of verified dependencies for your account. Allow 1.3 GB of free space plus any Ubuntu packages. You can then work offline. No compilation or separate Python installation is required.
+
+[Run from source](#run-locally) · [First analysis](#first-analysis) · [93 exercises](exercises/README.md) · [Field guide](docs/Manual.html) · [Verification](docs/VALIDATION.md) · [Citation](docs/CITING.md)
 
 ![HEP Data Studio fits a synthetic dimuon peak. The lower panel shows signed deviance residuals.](docs/fit.png)
 
@@ -14,7 +24,7 @@ Start with an event table, reconstruct an observable and follow a selection thro
 
 ## Run locally
 
-Use a graphical Linux session with CPython 3.12, venv and [Qt system libraries](docs/ENVIRONMENT.md#ubuntu-2404-desktop-libraries). Extract the source archive or clone this repository. From its root directory run
+To run from source, use a graphical Linux session with CPython 3.12, venv and [Qt system libraries](docs/ENVIRONMENT.md#ubuntu-2404-desktop-libraries). Extract the source archive or clone this repository. From its root directory run
 
 ```bash
 python3.12 -m venv .venv
@@ -46,9 +56,11 @@ Choose **Save figure** to export the plot. Use **Ctrl+S** to save the study and 
 
 [Browse the 93 exercises](exercises/README.md) · [Find a tool](exercises/COVERAGE.md) · [Download the interactive HTML](https://github.com/sebastian-norero-cardenas/HEPDataStudio/raw/refs/heads/main/exercises/HDS-Tool-Lab-01.html) · [Download the full ZIP](https://github.com/sebastian-norero-cardenas/HEPDataStudio/raw/refs/heads/main/exercises/HDS-Tool-Lab-01.zip)
 
+In the installed app, press **Shift+F1 → Quick start → Lab book**. Type an exercise code and press **Enter**.
+
 Start with [T011](exercises/lessons/02.md#t011) to reconstruct transverse momentum, or use [T041–T043](exercises/lessons/05.md#t041) to reproduce the fit above and study its binning dependence. Each exercise includes a question, a procedure, a hint and a worked answer or interpretation check.
 
-**T001–T068** include the synthetic inputs needed for the public edition. **T069–T093** require the separate [reference collection](docs/ENVIRONMENT.md#optional-reference-inputs). Save the HTML file and open it locally in a browser alongside HDS.
+**T001–T068** include the synthetic inputs needed for the public edition. **T069–T093** require the separate [reference collection](docs/ENVIRONMENT.md#optional-reference-inputs). You can also save the standalone HTML and open it locally in a browser alongside HDS.
 
 ## Explore your own data
 
