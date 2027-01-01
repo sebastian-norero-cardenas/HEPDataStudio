@@ -1,0 +1,127 @@
+name: Publish verified Linux 1.0.1
+on:
+  push:
+    branches: [distribution]
+    paths: ['.github/workflows/publish.yml', 'SHA256SUMS']
+permissions:
+  contents: read
+concurrency: hds-1-0-1-linux
+env:
+  DEB: hep-data-studio_1.0.1-1_amd64.deb
+  EXPECTED: bc5ae05bfb9d0e21f0714c0a5ce0c86e6996d96fd006b8bb0d6ef1cd60071183
+  TAG: v1.0.1
+  OBJECTS: >-
+    f26b69cf6abe1c0ceadcf9f35cfa0afed94fe3e3
+jobs:
+  check:
+    if: >-
+      github.repository == 'sebastian-norero-cardenas/HEPDataStudio' &&
+      github.actor == github.repository_owner &&
+      github.ref == 'refs/heads/distribution' &&
+      contains(github.event.head_commit.message, '[publish v1.0.1]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Verify approved package and distribution inventory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          diff -u <(printf '%s\n' .github/workflows/publish.yml CITATION.cff LICENSE NOTICES.md README.md SHA256SUMS) <(git ls-files)
+          test "$(cat SHA256SUMS)" = "$EXPECTED  $DEB"
+          for id in $OBJECTS; do
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/git/blobs/$id" >> "$DEB"
+          done
+          sha256sum -c --strict SHA256SUMS
+          test "$(dpkg-deb -f "$DEB" Version)" = 1.0.1-1
+          test "$(dpkg-deb -f "$DEB" Package)" = hep-data-studio
+          test "$(dpkg-deb -f "$DEB" Architecture)" = amd64
+          dpkg-deb -R "$DEB" "$RUNNER_TEMP/review"
+          cd "$RUNNER_TEMP/review"
+          test "$(ls -A DEBIAN | xargs)" = "control md5sums"
+          test -z "$(find . -type f \( -name '*.py*' -o -name '*.zip' -o -name '*.whl' -o -name '*.c' \) -print -quit)"
+          cmp opt/hep-data-studio/LICENSE "$GITHUB_WORKSPACE/LICENSE"
+          cmp opt/hep-data-studio/NOTICES.md "$GITHUB_WORKSPACE/NOTICES.md"
+      - name: Install the DEB and open the dimuon project on a virtual display
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends "./$DEB" xvfb xauth
+          hep-data-studio --version
+          hep-data-studio --verify
+          hep-data-studio --setup
+          hep-data-studio --self-test | tee "$RUNNER_TEMP/self.log"
+          test "$(grep -c '^PASS ' "$RUNNER_TEMP/self.log")" = 29
+          base=/opt/hep-data-studio
+          py="${XDG_DATA_HOME:-$HOME/.local/share}/hep-data-studio/runtime-$(cat "$base/RUNTIME_ID")/python/bin/python3.12"
+          QT_QPA_PLATFORM=xcb xvfb-run -a -s "-screen 0 1920x1080x24" "$py" -IB - <<'PY'
+          import sys
+          from pathlib import Path
+          root = Path('/opt/hep-data-studio')
+          sys.path.insert(0,str(root/'app'))
+          from hds.entry import create
+          from PySide6.QtTest import QTest
+          app, w = create()
+          w.show()
+          assert app.applicationVersion() == '1.0.1' and app.platformName() == 'xcb'
+          assert QTest.qWaitForWindowExposed(w, 5000)
+          w.open_arguments([str(root/'exercises/starters/peak-fit.hds')])
+          QTest.qWait(300)
+          assert len(w.s.ids) == 3000
+          w.stats.run()
+          QTest.qWait(300)
+          assert w.stats.ready()
+          print('PASS native Linux 1.0.1 and T041')
+          w.hide()
+          PY
+  publish:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Verify both uploaded assets before publishing the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          api="repos/$repo"
+          test "$(gh api "$api/git/ref/heads/distribution" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh api "$api/git/matching-refs/tags/$TAG" --jq length)" = 0
+          test -z "$(gh api "$api/releases?per_page=100" --jq '.[] | select(.tag_name=="v1.0.1") | .id')"
+          for id in $OBJECTS; do
+            gh api -H 'Accept: application/vnd.github.raw+json' "$api/git/blobs/$id" >> "$DEB"
+          done
+          test "$(cat SHA256SUMS)" = "$EXPECTED  $DEB"
+          sha256sum -c --strict SHA256SUMS
+          sed -e '1,2d' -e "s#](LICENSE)#](https://github.com/$repo/blob/$TAG/LICENSE)#g" -e "s#](NOTICES.md)#](https://github.com/$repo/blob/$TAG/NOTICES.md)#g" README.md > "$RUNNER_TEMP/notes.md"
+          echo >> "$RUNNER_TEMP/notes.md"
+          echo "Installer SHA-256 · \`$EXPECTED\`" >> "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --repo "$repo" --target "$GITHUB_SHA" --draft \
+            --title "HEP Data Studio 1.0.1 · Linux desktop (amd64)" \
+            --notes-file "$RUNNER_TEMP/notes.md" "$DEB" SHA256SUMS
+          gh api "$api/releases?per_page=100" --jq '.[] | select(.tag_name=="v1.0.1")' > "$RUNNER_TEMP/release.json"
+          rid=$(python3 -IB - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          r=json.loads((Path(os.environ['RUNNER_TEMP'])/'release.json').read_text())
+          assert r['draft'] and not r['prerelease'] and r['target_commitish']==os.environ['GITHUB_SHA']
+          assert len(r['assets'])==2 and {a['name'] for a in r['assets']} == {os.environ['DEB'],'SHA256SUMS'}
+          for asset in r['assets']:
+              data = Path(asset['name']).read_bytes()
+              assert asset['state']=='uploaded' and asset['size']==len(data)
+              assert asset['digest']=='sha256:'+hashlib.sha256(data).hexdigest()
+          print(r['id'])
+          PY
+          )
+          gh api -X PATCH "$api/releases/$rid" -F draft=false -F prerelease=false -f make_latest=true --jq .html_url
+          test "$(gh api "$api/git/ref/tags/$TAG" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh api "$api/releases/latest" --jq .tag_name)" = "$TAG"
