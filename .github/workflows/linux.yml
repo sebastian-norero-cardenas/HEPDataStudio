@@ -68,8 +68,8 @@ jobs:
       github.repository == 'sebastian-norero-cardenas/HEPDataStudio' &&
       github.ref == 'refs/heads/main' &&
       github.actor == github.repository_owner &&
-      github.event.before == 'f3148053ed1f2e50bce032c8c866c1782b299bb6' &&
-      github.event.head_commit.message == 'Publish verified Linux draft 506733928 [stage linux 1.0.0-1]'
+      github.event.before == '82f97392153c81340b7aeb56525ec3852d668fd0' &&
+      github.event.head_commit.message == 'Publish Linux draft 506733928 from the verified source tree [stage linux 1.0.0-1]'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     concurrency: hds-linux-1-0-0-1-draft
@@ -130,7 +130,7 @@ jobs:
                   assert a['digest'] == 'sha256:' + digest
 
           commit = api('/commits/' + head)
-          assert [p['sha'] for p in commit['parents']] == [target]
+          assert [p['sha'] for p in commit['parents']] == ['82f97392153c81340b7aeb56525ec3852d668fd0']
           assert [f['filename'] for f in commit['files']] == ['.github/workflows/linux.yml']
           assert not api('/git/matching-refs/tags/' + tag)
           r = api(release)
@@ -142,7 +142,21 @@ jobs:
               assert data == (Path(os.environ['RUNNER_TEMP'])/'assets'/asset['name']).read_bytes()
               assert hashlib.sha256(data).hexdigest() == expected[asset['name']][1]
               print('PASS verified draft download', asset['name'], asset['digest'], flush=True)
-          assert api('/git/ref/heads/main')['object']['sha'] == head
+          # Promote the original commit only when main has the identical reviewed tree,
+          # including the standard read-only checks and the original draft workflow.
+          import time
+          tree = 'c3763fcf39d2115b83549f1eb941171ad47e97d1'
+          assert api('/git/commits/' + target)['tree']['sha'] == tree
+          for attempt in range(25):
+              main = api('/git/ref/heads/main')['object']['sha']
+              if main != head:
+                  break
+              time.sleep(5)
+          restored = api('/git/commits/' + main)
+          assert [p['sha'] for p in restored['parents']] == [head]
+          assert restored['tree']['sha'] == tree
+          print('PASS main and the original Linux target have identical trees', tree, flush=True)
+          assert api('/git/ref/heads/main')['object']['sha'] == main
           assert api(release)['updated_at'] == r['updated_at']
           published = api(release, {'draft': False, 'prerelease': False, 'target_commitish': target,
                                     'make_latest': 'true'})
