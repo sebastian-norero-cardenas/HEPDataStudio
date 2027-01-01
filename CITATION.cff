@@ -1,19 +1,19 @@
 cff-version: 1.2.0
-message: "Please cite HEP Data Studio as software. Include the version and the exact Git revision used in your analysis. Cite data and teaching materials separately."
+message: "Please cite HEP Data Studio as software. Include the application version and package revision used in your analysis. Cite data and teaching materials separately."
 type: software
 title: "HEP Data Studio"
-version: "1.0.0"
+version: "1.0.1"
 authors:
   - family-names: "Norero Cárdenas"
     given-names: "Sebastián"
-repository-code: "https://github.com/sebastian-norero-cardenas/HEPDataStudio"
+url: "https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/tag/v1.0.1"
 abstract: >-
   HEP Data Studio is a desktop application for high-energy physics analysis
   and teaching. It connects event tables, derived observables, selections,
   histograms and statistical fits in an editable study. Three simulated or
   calculated examples illustrate invariant mass, relativistic energy and
   exponential decay.
-license: GPL-3.0-only
+license-url: "https://github.com/sebastian-norero-cardenas/HEPDataStudio/blob/v1.0.1/LICENSE"
 keywords:
   - high-energy physics
   - particle physics education
