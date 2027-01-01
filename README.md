@@ -6,7 +6,7 @@ Start with an event table, reconstruct an observable and follow a selection thro
 
 **Version 1.0.0** · Source edition · Linux x86-64 · Python 3.12 · Qt 6
 
-[Run locally](#run-locally) · [First analysis](#first-analysis) · [Field guide](docs/Manual.html) · [Verification](docs/VALIDATION.md) · [Citation](docs/CITING.md)
+[Run locally](#run-locally) · [First analysis](#first-analysis) · [93 exercises](exercises/README.md) · [Field guide](docs/Manual.html) · [Verification](docs/VALIDATION.md) · [Citation](docs/CITING.md)
 
 ![HEP Data Studio fits a synthetic dimuon peak. The lower panel shows signed deviance residuals.](docs/fit.png)
 
@@ -41,6 +41,14 @@ The first installation downloads the pinned wheels. Later launches need only the
 The fitted centre shifts by about 25 MeV. Both fits use the same events and their estimates are correlated. Some expected counts are small at 60 bins. Treat the displayed asymptotic p-value as approximate. The [example guide](docs/EXAMPLES.md) describes the simulation and its limits.
 
 Choose **Save figure** to export the plot. Use **Ctrl+S** to save the study and **Ctrl+O** to reopen it.
+
+## Particle physics lab book
+
+[Browse the 93 exercises](exercises/README.md) · [Find a tool](exercises/COVERAGE.md) · [Download the interactive HTML](https://github.com/sebastian-norero-cardenas/HEPDataStudio/raw/refs/heads/main/exercises/HDS-Tool-Lab-01.html) · [Download the full ZIP](https://github.com/sebastian-norero-cardenas/HEPDataStudio/raw/refs/heads/main/exercises/HDS-Tool-Lab-01.zip)
+
+Start with [T011](exercises/lessons/02.md#t011) to reconstruct transverse momentum, or use [T041–T043](exercises/lessons/05.md#t041) to reproduce the fit above and study its binning dependence. Each exercise includes a question, a procedure, a hint and a worked answer or interpretation check.
+
+**T001–T068** include the synthetic inputs needed for the public edition. **T069–T093** require the separate [reference collection](docs/ENVIRONMENT.md#optional-reference-inputs). Save the HTML file and open it locally in a browser alongside HDS.
 
 ## Explore your own data
 

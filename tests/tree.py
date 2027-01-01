@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from zipfile import ZipFile
 from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
 import yaml
@@ -33,6 +34,27 @@ required = {"README.md", "LICENSE", "LICENSING.md", "CHANGELOG.md", "CONTRIBUTIN
             ".github/ISSUE_TEMPLATE/bug.md", ".github/pull_request_template.md",
             ".github/workflows/source.yml", "tests/check.py", "tests/tree.py", "tools/manual.py",
             "tools/package_source.py", "docs/CITING.md", "docs/DISTRIBUTION.md"}
+# The published lab book is a reviewed set of synthetic inputs. Only mirror
+# the learning materials from this exact ZIP. Keep the editor inside the ZIP.
+book = ROOT / "exercises"
+stem = "HDS-Tool-Lab-01"
+archive = book / (stem + ".zip")
+required.update({"exercises/README.md", "exercises/SHA256SUMS", "exercises/" + archive.name})
+need(hashlib.sha256(archive.read_bytes()).hexdigest() ==
+     "6387587e0268b92bae80a8a04bf5213ffb376abfa41cec7ae62c2deadb1c0d4c",
+     "Unexpected lab book archive")
+with ZipFile(archive) as z:
+    for entry in z.namelist():
+        rel = entry.removeprefix(stem + "/")
+        if rel.startswith(("lessons/", "inputs/", "starters/")) or rel in {
+                "COVERAGE.md", "INPUTS.md", "catalog.csv", stem + ".html"}:
+            required.add("exercises/" + rel)
+            need((book / rel).read_bytes() == z.read(entry), "Lab book mismatch " + rel)
+downloads = [book / (stem + ".html"), archive]
+need((book / "SHA256SUMS").read_text() == "".join(
+    hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name + "\n" for p in downloads),
+    "Lab book download checksums")
+print("PASS lab book archive, chapters, public inputs and downloads")
 present = {p.relative_to(ROOT).as_posix() for p in paths}
 need(required <= present, "Missing files " + repr(required - present))
 allowed = re.compile(r"app/hds/[a-z_][a-z0-9_]*\.py")

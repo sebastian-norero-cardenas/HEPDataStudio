@@ -1,0 +1,8 @@
+{
+  "independent_variables": [
+    {"header": {"name": "mass", "units": "GeV"}, "values": [{"value": 150}, {"value": 200}, {"value": 250}]}
+  ],
+  "dependent_variables": [
+    {"header": {"name": "toy limit", "units": "fb"}, "values": [{"value": 15}, {"value": 8}, {"value": 6}]}
+  ]
+}
