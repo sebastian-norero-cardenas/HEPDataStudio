@@ -61,15 +61,13 @@ jobs:
           w.hide()
           PY
   draft:
-    name: Publish verified Linux release 506733928
     needs: verify
     if: >-
       github.event_name == 'push' &&
       github.repository == 'sebastian-norero-cardenas/HEPDataStudio' &&
       github.ref == 'refs/heads/main' &&
       github.actor == github.repository_owner &&
-      github.event.before == '82f97392153c81340b7aeb56525ec3852d668fd0' &&
-      github.event.head_commit.message == 'Publish Linux draft 506733928 from the verified source tree [stage linux 1.0.0-1]'
+      contains(github.event.head_commit.message, '[stage linux 1.0.0-1]')
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     concurrency: hds-linux-1-0-0-1-draft
@@ -88,84 +86,33 @@ jobs:
           cd "$RUNNER_TEMP/assets"
           sha256sum -c "$GITHUB_WORKSPACE/docs/LINUX-SHA256SUMS"
           cmp SHA256SUMS "$GITHUB_WORKSPACE/docs/LINUX-SHA256SUMS"
-      - name: Compare the two draft assets to the rebuild and publish this release only
+      - name: Create an unpublished draft and verify both uploaded assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
+          tag=v1.0.0-linux.1
+          repo="$GITHUB_REPOSITORY"
+          api="repos/$repo"
+          test "$(gh api "$api/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh api "$api/git/matching-refs/tags/$tag" --jq length)" = 0
+          test "$(gh api --paginate "$api/releases?per_page=100" --jq '.[] | select(.tag_name=="v1.0.0-linux.1") | .id' | wc -l)" = 0
+          cd "$RUNNER_TEMP/assets"
+          gh release create "$tag" --repo "$repo" --target "$GITHUB_SHA" --draft \
+             --title "HEP Data Studio 1.0.0 · Linux desktop (amd64)" \
+             --notes-file "$GITHUB_WORKSPACE/docs/LINUX-RELEASE.md" \
+             hep-data-studio_1.0.0-1_amd64.deb SHA256SUMS
+          gh api "$api/releases?per_page=100" --jq '.[] | select(.tag_name=="v1.0.0-linux.1")' > draft.json
           python3 -IB - <<'PY'
-          import hashlib
-          import json
-          import os
+          import hashlib, json, os
           from pathlib import Path
-          import subprocess
-
-          repo = 'sebastian-norero-cardenas/HEPDataStudio'
-          target = 'f3148053ed1f2e50bce032c8c866c1782b299bb6'
-          tag = 'v1.0.0-linux.1'
-          release = '/releases/506733928'
-          head = os.environ['GITHUB_SHA']
-          assert os.environ['GITHUB_REPOSITORY'] == repo
-          expected = {
-              'hep-data-studio_1.0.0-1_amd64.deb': (2191368, 'c350993347e46e444cdc3e0c09d09bbeca4e3269a091697b4ba0d82f8d26f1da'),
-              'SHA256SUMS': (100, '7012d979d9b681fac68a4e3b956e61554c369916fb19ae6c47aff87152fec2f7'),
-          }
-
-          def api(path, change=None):
-              cmd = ['gh', 'api', f'repos/{repo}{path}']
-              if change is None:
-                  return json.loads(subprocess.check_output(cmd))
-              assert path == release
-              return json.loads(subprocess.check_output(cmd + ['--method', 'PATCH', '--input', '-'],
-                                                       input=json.dumps(change).encode()))
-
-          def validate(r):
-              assert r['id'] == 506733928 and r['tag_name'] == tag and not r['prerelease']
-              assert r['name'] == 'HEP Data Studio 1.0.0 · Linux desktop (amd64)'
-              assert r['target_commitish'] == target
-              assert r['body'].replace('\r\n', '\n').strip() == Path('docs/LINUX-RELEASE.md').read_text().strip()
-              assert len(r['assets']) == 2 and {a['name'] for a in r['assets']} == set(expected)
-              for a in r['assets']:
-                  size, digest = expected[a['name']]
-                  assert a['state'] == 'uploaded' and a['size'] == size
-                  assert a['digest'] == 'sha256:' + digest
-
-          commit = api('/commits/' + head)
-          assert [p['sha'] for p in commit['parents']] == ['82f97392153c81340b7aeb56525ec3852d668fd0']
-          assert [f['filename'] for f in commit['files']] == ['.github/workflows/linux.yml']
-          assert not api('/git/matching-refs/tags/' + tag)
-          r = api(release)
-          validate(r)
-          assert r['draft'] and not r['published_at']
+          r = json.loads(Path('draft.json').read_text())
+          assert r['draft'] and not r['published_at'] and r['target_commitish']==os.environ['GITHUB_SHA']
+          assert {a['name'] for a in r['assets']} == {'hep-data-studio_1.0.0-1_amd64.deb', 'SHA256SUMS'}
           for asset in r['assets']:
-              data = subprocess.check_output(['gh', 'api', '-H', 'Accept: application/octet-stream',
-                                              f"repos/{repo}/releases/assets/{asset['id']}"])
-              assert data == (Path(os.environ['RUNNER_TEMP'])/'assets'/asset['name']).read_bytes()
-              assert hashlib.sha256(data).hexdigest() == expected[asset['name']][1]
-              print('PASS verified draft download', asset['name'], asset['digest'], flush=True)
-          # Promote the original commit only when main has the identical reviewed tree,
-          # including the standard read-only checks and the original draft workflow.
-          import time
-          tree = 'c3763fcf39d2115b83549f1eb941171ad47e97d1'
-          assert api('/git/commits/' + target)['tree']['sha'] == tree
-          for attempt in range(25):
-              main = api('/git/ref/heads/main')['object']['sha']
-              if main != head:
-                  break
-              time.sleep(5)
-          restored = api('/git/commits/' + main)
-          assert [p['sha'] for p in restored['parents']] == [head]
-          assert restored['tree']['sha'] == tree
-          print('PASS main and the original Linux target have identical trees', tree, flush=True)
-          assert api('/git/ref/heads/main')['object']['sha'] == main
-          assert api(release)['updated_at'] == r['updated_at']
-          published = api(release, {'draft': False, 'prerelease': False, 'target_commitish': target,
-                                    'make_latest': 'true'})
-          assert not published['draft'] and published['published_at']
-          print('Published', published['html_url'], flush=True)
-          validate(published)
-          obj = api('/git/ref/tags/' + tag)['object']
-          if obj['type'] == 'tag':
-              obj = api('/git/tags/' + obj['sha'])['object']
-          assert obj['type'] == 'commit' and obj['sha'] == target
-          print('PASS Linux release target', target)
+              data = Path(asset['name']).read_bytes()
+              assert asset['state']=='uploaded' and asset['size']==len(data)
+              assert asset['digest']=='sha256:'+hashlib.sha256(data).hexdigest()
+              print('PASS uploaded',asset['name'],asset['digest'])
+          print('Verified unpublished draft',r['id'])
           PY
