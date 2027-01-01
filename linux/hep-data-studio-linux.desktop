@@ -1,0 +1,27 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=HEP Data Studio
+GenericName=Particle physics analysis
+GenericName[es]=Análisis de física de partículas
+Comment=Explore event data, fit spectra and compare physics models
+Comment[es]=Explora eventos, ajusta espectros y compara modelos físicos
+Exec=/usr/bin/hep-data-studio %F
+TryExec=/usr/bin/hep-data-studio
+Icon=hep-data-studio-linux
+Terminal=false
+StartupWMClass=hep-data-studio-linux
+Categories=Science;Physics;DataVisualization;
+Keywords=HEP;physics;particles;histogram;analysis;LHC;
+MimeType=application/x-hep-data-studio;
+Actions=LabBook;Manual;
+
+[Desktop Action LabBook]
+Name=Open particle physics lab book
+Name[es]=Abrir cuaderno de física de partículas
+Exec=/usr/bin/hep-data-studio --lab-book
+
+[Desktop Action Manual]
+Name=Open offline guide
+Name[es]=Abrir manual sin conexión
+Exec=/usr/bin/hep-data-studio --manual

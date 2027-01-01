@@ -1,0 +1,118 @@
+name: Linux desktop package
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'linux/**'
+      - '.github/workflows/linux.yml'
+      - 'docs/LINUX.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Rebuild the reviewed Debian package and exercise the installed application
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y desktop-file-utils xvfb xauth
+          python3 -IB linux/build.py "$RUNNER_TEMP/review"
+          cd "$RUNNER_TEMP/review"
+          sha256sum -c "$GITHUB_WORKSPACE/docs/LINUX-SHA256SUMS"
+          sudo apt-get -y --no-install-recommends install ./hep-data-studio_1.0.0-1_amd64.deb
+          /usr/bin/hep-data-studio --verify
+          /usr/bin/hep-data-studio --setup
+          /usr/bin/hep-data-studio --self-test | tee checks.log
+          test "$(grep -c '^PASS ' checks.log)" = 29
+          base=/opt/hep-data-studio
+          runtime="${XDG_DATA_HOME:-$HOME/.local/share}/hep-data-studio/runtime-$(cat "$base/RUNTIME_ID")"
+          py="$runtime/python/bin/python3.12"
+          "$py" -IB "$GITHUB_WORKSPACE/tests/tree.py"
+          "$py" -IB -m zipfile -e "$base/exercises/HDS-Tool-Lab-01.zip" "$RUNNER_TEMP/reader"
+          cd "$RUNNER_TEMP/reader/HDS-Tool-Lab-01"
+          sha256sum --quiet --strict -c SHA256SUMS
+          "$py" -IB validation/check_book.py "$base"
+          "$py" -IB validation/window_test.py "$base"
+          "$py" -IB validation/replay.py "$base" > "$RUNNER_TEMP/exercises.log"
+          test "$(grep -c '^PASS ' "$RUNNER_TEMP/exercises.log")" = 60
+          QT_QPA_PLATFORM=xcb xvfb-run -a -s "-screen 0 1920x1080x24" "$py" -IB - <<'PY'
+          import sys
+          from pathlib import Path
+          root = Path('/opt/hep-data-studio')
+          sys.path.insert(0,str(root/'app'))
+          from run import create
+          from PySide6.QtTest import QTest
+          app, w = create()
+          w.show()
+          assert app.platformName() == 'xcb' and QTest.qWaitForWindowExposed(w, 5000)
+          w.open_arguments([str(root/'exercises/starters/peak-fit.hds')])
+          QTest.qWait(300)
+          assert len(w.s.ids)==3000
+          w.stats.run()
+          QTest.qWait(300)
+          assert w.stats.ready()
+          print('PASS installed desktop and T041')
+          w.hide()
+          PY
+  draft:
+    needs: verify
+    if: >-
+      github.event_name == 'push' &&
+      github.repository == 'sebastian-norero-cardenas/HEPDataStudio' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == github.repository_owner &&
+      contains(github.event.head_commit.message, '[stage linux 1.0.0-1]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    concurrency: hds-linux-1-0-0-1-draft
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Verify a second copy against the expected installer hash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends desktop-file-utils
+          python3 -IB linux/build.py "$RUNNER_TEMP/assets"
+          cd "$RUNNER_TEMP/assets"
+          sha256sum -c "$GITHUB_WORKSPACE/docs/LINUX-SHA256SUMS"
+          cmp SHA256SUMS "$GITHUB_WORKSPACE/docs/LINUX-SHA256SUMS"
+      - name: Create an unpublished draft and verify both uploaded assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=v1.0.0-linux.1
+          repo="$GITHUB_REPOSITORY"
+          api="repos/$repo"
+          test "$(gh api "$api/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh api "$api/git/matching-refs/tags/$tag" --jq length)" = 0
+          test "$(gh api --paginate "$api/releases?per_page=100" --jq '.[] | select(.tag_name=="v1.0.0-linux.1") | .id' | wc -l)" = 0
+          cd "$RUNNER_TEMP/assets"
+          gh release create "$tag" --repo "$repo" --target "$GITHUB_SHA" --draft \
+             --title "HEP Data Studio 1.0.0 · Linux desktop (amd64)" \
+             --notes-file "$GITHUB_WORKSPACE/docs/LINUX-RELEASE.md" \
+             hep-data-studio_1.0.0-1_amd64.deb SHA256SUMS
+          gh api "$api/releases?per_page=100" --jq '.[] | select(.tag_name=="v1.0.0-linux.1")' > draft.json
+          python3 -IB - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          r = json.loads(Path('draft.json').read_text())
+          assert r['draft'] and not r['published_at'] and r['target_commitish']==os.environ['GITHUB_SHA']
+          assert {a['name'] for a in r['assets']} == {'hep-data-studio_1.0.0-1_amd64.deb', 'SHA256SUMS'}
+          for asset in r['assets']:
+              data = Path(asset['name']).read_bytes()
+              assert asset['state']=='uploaded' and asset['size']==len(data)
+              assert asset['digest']=='sha256:'+hashlib.sha256(data).hexdigest()
+              print('PASS uploaded',asset['name'],asset['digest'])
+          print('Verified unpublished draft',r['id'])
+          PY

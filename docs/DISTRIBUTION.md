@@ -1,6 +1,6 @@
 # Distribution and verification
 
-## Files for version 1.0.0
+## Files for the original source release v1.0.0
 
 | File | Purpose |
 | --- | --- |
@@ -44,6 +44,10 @@ Packaging reads tracked files from the commit. It uses sorted paths, a fixed ZIP
 4. For detached OpenPGP signatures, sign the reviewed checksum file locally. Supply the detached file as `SHA256SUMS.asc` and publish the verified key fingerprint separately. Recipients with the trusted public key can check `gpg --verify SHA256SUMS.asc SHA256SUMS` before checking file hashes. A draft that lacks this file carries no detached signature.
 5. Confirm the publication decision, verify the release assets and test the public download after launch. Changes to a candidate require a new verification run and an updated draft.
 
-## Linux installer policy
+## Linux desktop package
 
-Version 1.0.0 uses the source distribution above. A future standalone Linux installer requires an independent clean-install test, upgrade and rollback checks, a component inventory, third-party notices and redistribution review. The release maintainer should include the final installer hash in a signed checksum file and test the downloaded artifact. Keep machine-specific updates and private reference data outside the public assets.
+The [Linux package](LINUX.md) has a separate Debian revision, 1.0.0-1. It preserves the original v1.0.0 release and its files. The DEB contains the editable application, the R2 lab book with all 27 public inputs and the Inter fonts with the OFL. Users obtain the fixed interpreter and binary dependencies from their original distributors at first setup. See [component inventory](../linux/components.csv), [notices](../linux/NOTICES.md) and [build inputs](../linux/inventory.json).
+
+Validate each installer on a clean Ubuntu environment, check upgrades, rollback and removal, inspect license notices and compare the public download with the reviewed checksum. A publisher signature is separate from an integrity hash. Keep personal keys and reference data outside the release.
+
+The release check for this revision covered Ubuntu 22.04 and 24.04 amd64 userlands, with native package dependencies and Qt offscreen. Each passed 29 application checks, 60 numerical and file checks and all 12 starter projects. Browser checks in Firefox and Chromium included keyboard selection of all 93 exercises, repeated Enter, all 27 downloads and reading mode. The 25 optional labs require separate reference data and were not run against that collection.

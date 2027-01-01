@@ -2,6 +2,7 @@
 """Check tracked release contents, dependency closure and documentation."""
 import csv
 import hashlib
+import json
 from importlib import metadata
 from pathlib import Path
 import re
@@ -34,6 +35,23 @@ required = {"README.md", "LICENSE", "LICENSING.md", "CHANGELOG.md", "CONTRIBUTIN
             ".github/ISSUE_TEMPLATE/bug.md", ".github/pull_request_template.md",
             ".github/workflows/source.yml", "tests/check.py", "tests/tree.py", "tools/manual.py",
             "tools/package_source.py", "docs/CITING.md", "docs/DISTRIBUTION.md"}
+# Packaging inputs are exact. Check the reviewed workbook, sources and wheel references.
+required.update({".github/workflows/linux.yml", "docs/LINUX-SHA256SUMS", "docs/LINUX-RELEASE.md",
+                 "docs/LINUX.md", "linux/NOTICES.md", "linux/build.py", "linux/components.csv",
+                 "linux/depends", "linux/environment.py", "linux/hep-data-studio-linux.desktop",
+                 "linux/hep-data-studio.xml", "linux/inventory.json", "linux/launch", "linux/patch.py",
+                 "linux/python.sha256", "linux/python.url", "linux/setup.sh", "linux/wheels.json"})
+inventory = json.loads((ROOT / "linux/inventory.json").read_text())
+for name, digest in inventory.items():
+    file = ROOT / name
+    need(file.resolve().is_relative_to(ROOT) and file.is_file() and not file.is_symlink(), name)
+    need(hashlib.sha256(file.read_bytes()).hexdigest() == digest, "Unreviewed Linux input " + name)
+wheels = json.loads((ROOT / "linux/wheels.json").read_text())
+need(len(wheels) == 29 and all(w["url"].startswith("https://files.pythonhosted.org/")
+    for w in wheels) and {w["sha256"] for w in wheels} ==
+    {row.split("sha256:")[1] for row in (ROOT / "requirements.txt").read_text().splitlines()
+     if "sha256:" in row}, "Linux wheel pins")
+print("PASS Linux input hashes and 29 wheel pins")
 # The published lab book is a reviewed set of synthetic inputs. Only mirror
 # the learning materials from this exact ZIP. Keep the editor inside the ZIP.
 book = ROOT / "exercises"
@@ -116,6 +134,19 @@ for job in jobs.values():
             need(re.fullmatch(r"actions/[a-z-]+@[0-9a-f]{40}", step["uses"]), "Action pin")
             if step["uses"].startswith("actions/checkout@"):
                 need(step["with"]["persist-credentials"] == "false", "Checkout credentials")
+linux_wf = yaml.load((ROOT/".github/workflows/linux.yml").read_text(), Loader=yaml.BaseLoader)
+need(linux_wf["permissions"] == {"contents":"read"} and set(linux_wf["jobs"]) == {"verify", "draft"},
+     "Linux workflow structure")
+stage = linux_wf["jobs"]["draft"]
+need("permissions" not in linux_wf["jobs"]["verify"] and stage["needs"] == "verify"
+     and stage["permissions"] == {"contents":"write"}
+     and all(term in stage["if"] for term in ("github.event_name == 'push'", "refs/heads/main",
+          "github.actor == github.repository_owner", "[stage linux 1.0.0-1]")), "Linux draft checks")
+for job in linux_wf["jobs"].values():
+    for step in job["steps"]:
+        if "uses" in step:
+            need(re.fullmatch(r"actions/checkout@[0-9a-f]{40}", step["uses"]) and
+                 step["with"]["persist-credentials"] == "false", "Linux checkout")
 print("PASS private drafting conditions and read-only test permissions")
 print("PASS guide sections, attribution and workflow pins")
 pins={}

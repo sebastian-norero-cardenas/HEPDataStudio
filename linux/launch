@@ -1,0 +1,62 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-only
+set -euo pipefail
+base=$(dirname "$(readlink -f -- "$0")")
+case "${1-}" in
+  --version) printf 'HEP Data Studio 1.0.0 · Linux amd64 · package %s\n' "$(cat "$base/PACKAGE")"; exit 0;;
+  --verify) cd "$base"; sha256sum --quiet --strict -c FILES.sha256; echo 'PASS HDS package integrity'; exit 0;;
+  --manual) exec xdg-open "$base/docs/Manual.html";;
+  --lab-book) exec xdg-open "$base/exercises/HDS-Tool-Lab-01.html";;
+  --help|-h) printf '%s\n' 'HEP Data Studio · Linux desktop' 'hep-data-studio [--reference-dir APP_DIRECTORY] [TABLE.csv | STUDY.hds]' 'hep-data-studio --version | --verify | --setup [OFFLINE_INPUTS] | --self-test | --lab-book | --manual'; exit 0;;
+esac
+unset PYTHONHOME PYTHONPATH VIRTUAL_ENV QT_PLUGIN_PATH QT_QPA_PLATFORM_PLUGIN_PATH QML2_IMPORT_PATH QML_IMPORT_PATH
+export PYTHONNOUSERSITE=1
+export OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-1}"
+data="${XDG_DATA_HOME:-"$HOME/.local/share"}/hep-data-studio"
+runtime="$data/runtime-$(cat "$base/RUNTIME_ID")"
+py="$runtime/python/bin/python3.12"
+case "${1-}" in
+  --setup)
+    if (( $#>2 )); then echo 'Usage: hep-data-studio --setup [OFFLINE_INPUTS]' >&2;exit 2;fi
+    exec bash "$base/linux/setup.sh" "$base" "$runtime" "${2-}";;
+esac
+if [[ -n "${HDS_PYTHON:-}" ]]; then
+  py="$HDS_PYTHON"
+  [[ "$py" = /* && -x "$py" ]] || { echo 'HDS_PYTHON must be an absolute interpreter path.' >&2;exit 2; }
+elif [[ ! -x "$py" || ! -f "$runtime/READY" ]]; then
+  if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" && "${1-}" != --self-test ]]; then
+    title='HEP Data Studio · First launch'
+    ask='Download the Python and Qt environment for this account? The first setup downloads 241 MB from Astral and PyPI. Allow 1.3 GB of free space. Later launches work offline.'
+    if command -v zenity >/dev/null; then
+      zenity --question --width=420 --title="$title" --text="$ask" --ok-label=Download || exit 0
+      ui=zenity
+    else
+      xmessage -center -title "$title" -buttons 'Download:0,Cancel:1' -default Download "$ask" || exit 0
+      ui=xmessage
+    fi
+    previous_mask=$(umask)
+    umask 077
+    mkdir -p -- "$data"
+    log=$(mktemp "$data/setup-XXXXXXXX.log")
+    message='Downloading and verifying the analysis environment. HEP Data Studio will start automatically.'
+    if [[ "$ui" = zenity ]]; then
+      if bash "$base/linux/setup.sh" "$base" "$runtime" "" 2>"$log" | zenity --progress --width=440 --no-cancel --auto-close --title="$title" --text="$message"; then status=0;else status=1; fi
+    else
+      xmessage -center -title "$title" -buttons '' "$message" & indicator=$!
+      if bash "$base/linux/setup.sh" "$base" "$runtime" "" >"$log" 2>&1; then status=0;else status=1;fi
+      kill "$indicator" 2>/dev/null || :
+      wait "$indicator" 2>/dev/null || :
+    fi
+    if ((status));then
+      msg="Setup could not finish. Check the internet connection and free space. Retry from the menu or run /usr/bin/hep-data-studio --setup in a terminal. Details in $log"
+      if [[ "$ui" = zenity ]];then zenity --error --no-markup --title="$title" --text="$msg";else xmessage -center -title "$title" "$msg";fi
+      exit 1
+    fi
+    rm -f -- "$log"
+    umask "$previous_mask"
+  else
+    bash "$base/linux/setup.sh" "$base" "$runtime" ""
+  fi
+fi
+if [[ "${1-}" = --self-test ]]; then exec "$py" -IB "$base/tests/check.py"; fi
+exec "$py" -IB "$base/app/run.py" "$@"
