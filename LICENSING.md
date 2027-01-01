@@ -1,6 +1,6 @@
 # HEP Data Studio · Licensing and attribution
 
-Source edition of HEP Data Studio 1.0.0. The project does not assert ownership of third-party material.
+Source edition of HEP Data Studio 1.0.0. Software author and scientific director · Sebastián Norero Cárdenas. The project does not assert ownership of third-party material.
 
 ## Original software
 
@@ -12,7 +12,7 @@ This covers original program code in Python files, the test tools and the script
 
 ## Manual and exercises
 
-The original HEP Data Studio field guide, quick start, instructional text, exercises, worked solutions, original teaching illustrations and the exercises are licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/). The SPDX identifier is CC-BY-4.0. The full legal terms are [included offline](LICENSES/CC-BY-4.0.txt). The license applies to this educational content whether displayed in the application, manual or worksheet. The same original prose may be extracted from app/hds/handbook.py, app/hds/module_guides.py, app/hds/support.py and tools/manual.py. Program logic in those files is GPL-3.0-only.
+The original HEP Data Studio field guide, quick start, instructional text, exercises, worked solutions and original teaching illustrations are licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/). The SPDX identifier is CC-BY-4.0. The full legal terms are [included offline](LICENSES/CC-BY-4.0.txt). The license applies to this educational content whether displayed in the application, manual or worksheet. The same original prose may be extracted from app/hds/handbook.py, app/hds/module_guides.py, app/hds/support.py and tools/manual.py. Program logic in those files is GPL-3.0-only.
 
 Suggested attribution for the unmodified material
 

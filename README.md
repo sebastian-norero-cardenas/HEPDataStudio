@@ -1,14 +1,20 @@
 # HEP Data Studio
 
-Explore event tables, reconstruct observables and fit particle spectra in a desktop application. Follow a selection from its source rows to a plot, inspect the residuals and save an editable study.
+**An interactive desktop application for high-energy physics analysis and teaching.**
 
-**1.0.0 · Source edition**　 |　 Linux x86-64　 |　 Python 3.12　 |　 Qt 6
+Start with an event table, reconstruct an observable and follow a selection through to a statistical fit. Inspect the rows behind a histogram bin, compare residuals and save a study that you can reopen.
 
-![A fit to 3,000 synthetic dimuon events with residuals, parameter estimates and correlations](docs/fit.png)
+**Version 1.0.0** · Source edition · Linux x86-64 · Python 3.12 · Qt 6
+
+[Run locally](#run-locally) · [First analysis](#first-analysis) · [Field guide](docs/Manual.html) · [Verification](docs/VALIDATION.md) · [Citation](docs/CITING.md)
+
+![HEP Data Studio fits a synthetic dimuon peak. The lower panel shows signed deviance residuals.](docs/fit.png)
+
+*The fit uses 3,000 simulated dimuon events. The peak and background have known input distributions, so you can study how binning affects the result.*
 
 ## Run locally
 
-Use a graphical Linux session with CPython 3.12, venv and the [system libraries for Qt](docs/ENVIRONMENT.md#ubuntu-2404-desktop-libraries). Start in the repository root. The first installation downloads wheels.
+Use a graphical Linux session with CPython 3.12, venv and [Qt system libraries](docs/ENVIRONMENT.md#ubuntu-2404-desktop-libraries). Extract the source archive or clone this repository. From its root directory run
 
 ```bash
 python3.12 -m venv .venv
@@ -17,41 +23,58 @@ python3.12 -m venv .venv
 .venv/bin/python -IB app/run.py
 ```
 
-The source edition runs directly from this folder. It keeps a separate preferences and recovery profile. Keep your work outside the source tree. See [environment and dependencies](docs/ENVIRONMENT.md).
+The first installation downloads the pinned wheels. Later launches need only the last command. The application runs locally and keeps preferences and recovery copies in a separate profile. Save your studies outside the source folder.
 
-## Fit a peak in two minutes
+## First analysis
 
-1. Open **Welcome → All examples → Toy dimuon fit**. The input contains 3,000 generated masses between 60 and 120 GeV.
-2. In **Statistics**, inspect the Breit–Wigner peak, exponential background and signed deviance residuals. Select **Run fit**. The 40-bin fit gives a centre near 91.28 GeV and a width near 2.57 GeV.
-3. Try 60 bins. Look at the warning about small expected counts and the approximate p-value. The events are unchanged.
-4. Choose **Save figure** for a PDF. Use **Ctrl+S** to keep a study with data and settings. Open it again with **Ctrl+O**.
+**How much does a fitted peak move when you change the bin width?**
 
-The toy numbers illustrate the workflow. They are simulated and have no experimental significance. The [walkthrough](docs/EXAMPLES.md) gives input formulas and regression values.
+1. Choose **Welcome → All examples → Toy dimuon fit**. The input spans 60 to 120 GeV.
+2. In **Statistics**, keep the Breit–Wigner signal, exponential background and Poisson likelihood. Click **Run fit**.
+3. Read the centre, full width and signed deviance residuals. Change **Bins** from 40 to 60 and repeat the fit.
 
-## Work with your own data
+| Bins | Bin width | Fitted centre | Fitted full width | Deviance / ndf |
+| ---: | ---: | ---: | ---: | ---: |
+| 40 | 1.5 GeV | 91.2767 GeV | 2.5724 GeV | 33.813 / 35 |
+| 60 | 1 GeV | 91.2516 GeV | 2.5669 GeV | 55.857 / 55 |
 
-- **Data Studio** opens delimited tables. Inspect types and missing data before applying cuts.
-- **Observables** and **Regions** build derived columns and selections. Compare populations by a category in **Distributions**.
-- **Statistics** fits models, displays residuals and correlations, and propagates uncertainties to derived quantities.
-- **Plot Studio** and **Composer** prepare individual plots and multi-panel figures.
-- **Shift+F1** opens the field guide, exercises, recovery tools and version information.
+The fitted centre shifts by about 25 MeV. Both fits use the same events and their estimates are correlated. Some expected counts are small at 60 bins. Treat the displayed asymptotic p-value as approximate. The [example guide](docs/EXAMPLES.md) describes the simulation and its limits.
 
-![Welcome and the three generated examples in the source edition](docs/welcome.png)
+Choose **Save figure** to export the plot. Use **Ctrl+S** to save the study and **Ctrl+O** to reopen it.
 
-## Examples, guide and scope
+## Explore your own data
 
-The three [generated tables](app/tutorial/) and four example actions work in the source tree. The [offline manual](docs/Manual.html) contains 23 guide sections and 11 worked exercises. Open the downloaded HTML in a browser. Exercise answers refer to a separate set of reference data.
+| Question | Workspace |
+| --- | --- |
+| Which rows and fields did I import? | **Data Studio** and **Columns** |
+| How do I construct a new observable or test a selection? | **Observables** and **Regions** |
+| How do samples differ in shape, count or correlation? | **Histogram**, **Distributions** and **Scatter** |
+| Does the model describe the data? | **Statistics** for fits, residuals, correlations and derived quantities |
+| How do I prepare figures for a paper or class? | **Plot Studio** and **Composer** |
 
-The optional **Suite studies** workspace and original practice files require a compatible local reference collection. See [reference mode](docs/ENVIRONMENT.md#optional-reference-inputs). This distribution contains no detector input archives, historical projects, installer or bundled Python runtime.
+A portable study may contain the original input rows. Review its contents before sharing it.
 
-An HDS project may embed complete inputs and analysis settings. Inspect the contents before sharing a project, archive or screenshot.
+![The Welcome workspace links to the dimuon, pion and decay examples.](docs/welcome.png)
 
-## Verify and cite
+## Teaching and reproducibility
 
-```bash
-.venv/bin/python -IB tests/check.py
-```
+- Try the three [self-contained examples](docs/EXAMPLES.md) with simulated or calculated inputs. They require no external data.
+- Press **Shift+F1** or open the downloaded [offline field guide](docs/Manual.html) in a browser. It contains 23 guide sections and 11 worked exercises. Reproducing the numbered exercises requires their separate reference datasets. The three tutorial tables have different values.
+- [Reference mode](docs/ENVIRONMENT.md#optional-reference-inputs) enables the original studies when you have compatible local inputs. The source archive excludes these data, the standalone installer and the Python runtime.
+- Run `.venv/bin/python -IB tests/check.py` to check your installation. See the [verification scope](docs/VALIDATION.md), [distribution guide](docs/DISTRIBUTION.md), [release notes](CHANGELOG.md) and [contributing guidelines](CONTRIBUTING.md).
 
-Read [verification notes](docs/VALIDATION.md), [release notes](CHANGELOG.md), [contribution guidelines](CONTRIBUTING.md) and [citation metadata](CITATION.cff).
+## Cite HEP Data Studio
 
-Scientific direction by **Sebastián Norero Cárdenas**. Original software under [GPL-3.0-only](LICENSE). Original manual and exercises under [CC BY 4.0](LICENSES/CC-BY-4.0.txt). See [scope and attribution](LICENSING.md).
+**Norero Cárdenas, S.** *HEP Data Studio* (Version 1.0.0) [Computer software]. [GitHub repository](https://github.com/sebastian-norero-cardenas/HEPDataStudio).
+
+Software author and scientific director · **Sebastián Norero Cárdenas**
+
+Part of the HEP Software Suite.
+
+Use **Cite this repository** on GitHub or see the [citation guide](docs/CITING.md) and [CITATION.cff](CITATION.cff). Record the revision, input provenance and analysis settings alongside your result.
+
+Original code · [GPL-3.0-only](LICENSE)
+
+Original manual and exercises · [CC BY 4.0](LICENSES/CC-BY-4.0.txt)
+
+[Licensing scope and attribution](LICENSING.md)

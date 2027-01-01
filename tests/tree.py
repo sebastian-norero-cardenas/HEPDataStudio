@@ -31,7 +31,8 @@ required = {"README.md", "LICENSE", "LICENSING.md", "CHANGELOG.md", "CONTRIBUTIN
             "docs/Manual.html", "docs/EXAMPLES.md", "docs/ENVIRONMENT.md", "docs/VALIDATION.md",
             "docs/fit.png", "docs/welcome.png", "docs/dependencies.csv", ".gitignore",
             ".github/ISSUE_TEMPLATE/bug.md", ".github/pull_request_template.md",
-            ".github/workflows/source.yml", "tests/check.py", "tests/tree.py", "tools/manual.py"}
+            ".github/workflows/source.yml", "tests/check.py", "tests/tree.py", "tools/manual.py",
+            "tools/package_source.py", "docs/CITING.md", "docs/DISTRIBUTION.md"}
 present = {p.relative_to(ROOT).as_posix() for p in paths}
 need(required <= present, "Missing files " + repr(required - present))
 allowed = re.compile(r"app/hds/[a-z_][a-z0-9_]*\.py")
@@ -64,12 +65,36 @@ need(manual.count('<details class="tool">')==23 and manual.count('<details class
      "Guide counts")
 need(set(re.findall(r'href="#([^"]+)"',manual))<=set(re.findall(r'id="([^"]+)"',manual)), "Anchors")
 cite=yaml.safe_load((ROOT/"CITATION.cff").read_text())
-need(cite["version"]=="1.0.0" and cite["license"]=="GPL-3.0-only" and cite["authors"], "Citation")
+need(cite["version"] == "1.0.0" and cite["license"] == "GPL-3.0-only"
+     and cite["type"] == "software" and cite["cff-version"] == "1.2.0"
+     and cite["title"] == "HEP Data Studio", "Citation")
+need(cite["authors"] == [{"given-names": "Sebastián", "family-names": "Norero Cárdenas"}],
+     "Preserve both surnames in the software citation")
+need(cite["repository-code"] == "https://github.com/sebastian-norero-cardenas/HEPDataStudio",
+     "Repository in CITATION.cff")
+for name in ("README.md", "docs/CITING.md", "CHANGELOG.md", "LICENSING.md"):
+    content = (ROOT / name).read_text()
+    need("Sebastián Norero Cárdenas" in content and cite["version"] in content,
+         "Author and version in " + name)
+need("Norero Cárdenas, Sebastián" in (ROOT/"docs/CITING.md").read_text(), "BibLaTeX author")
+print("PASS software citation and author credit")
 wf=yaml.load((ROOT/".github/workflows/source.yml").read_text(), Loader=yaml.BaseLoader)
 need(wf["permissions"]=={"contents":"read"}, "Workflow permissions")
-for step in wf["jobs"]["linux"]["steps"]:
-    if "uses" in step:
-        need(re.fullmatch(r"actions/[a-z-]+@[0-9a-f]{40}", step["uses"]), "Action pin")
+jobs = wf["jobs"]
+need(set(jobs) == {"linux", "private-draft"} and "permissions" not in jobs["linux"],
+     "Test job must inherit read-only access")
+draft = jobs["private-draft"]
+need(draft["needs"] == "linux" and draft["permissions"] == {"contents": "write"}
+     and all(key in draft["if"] for key in ("github.event_name == 'push'", "refs/heads/main",
+            "github.event.repository.private == true", "github.actor == github.repository_owner",
+            "[draft v1.0.0]")), "Private draft gate")
+for job in jobs.values():
+    for step in job["steps"]:
+        if "uses" in step:
+            need(re.fullmatch(r"actions/[a-z-]+@[0-9a-f]{40}", step["uses"]), "Action pin")
+            if step["uses"].startswith("actions/checkout@"):
+                need(step["with"]["persist-credentials"] == "false", "Checkout credentials")
+print("PASS private drafting conditions and read-only test permissions")
 print("PASS guide sections, attribution and workflow pins")
 pins={}
 for row in (ROOT/"requirements.txt").read_text().splitlines():
