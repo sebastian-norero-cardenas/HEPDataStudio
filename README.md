@@ -4,19 +4,23 @@
 
 Start with an event table, reconstruct an observable and follow a selection through to a statistical fit. Inspect the rows behind a histogram bin, compare residuals and save a study that you can reopen.
 
-**Version 1.0.0** · Ubuntu 22.04 and 24.04 · x86-64 with AVX2
+**Version 1.0.1** · Ubuntu 22.04 and 24.04 · x86-64 with AVX2
 
-**[Download the Ubuntu installer (.deb, 2.19 MB)](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/download/v1.0.0-linux.1/hep-data-studio_1.0.0-1_amd64.deb)** · [SHA256SUMS](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/download/v1.0.0-linux.1/SHA256SUMS) · [Installation and removal](docs/LINUX.md) · [Linux release notes](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/tag/v1.0.0-linux.1)
+**[Download the Linux installer (.deb, 11.58 MB)](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/download/v1.0.1/hep-data-studio_1.0.1-1_amd64.deb)** · [SHA256SUMS](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/download/v1.0.1/SHA256SUMS) · [Installation and removal](https://github.com/sebastian-norero-cardenas/HEPDataStudio/blob/v1.0.1/README.md) · [Release notes](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/tag/v1.0.1)
 
-Save both files in the same folder. Open a terminal there and run
+HEP Data Studio 1.0.1 is free to use for everyone, including educational, scientific and commercial users. Its application source is private. See the [English and Spanish license](https://github.com/sebastian-norero-cardenas/HEPDataStudio/blob/v1.0.1/LICENSE) and [component notices](https://github.com/sebastian-norero-cardenas/HEPDataStudio/blob/v1.0.1/NOTICES.md). Share the official download link.
+
+Download the DEB and SHA256SUMS to the same empty folder. Open a terminal there and run
 
 ```bash
-sha256sum --check SHA256SUMS && sudo apt install ./hep-data-studio_1.0.0-1_amd64.deb
+sha256sum --check --strict SHA256SUMS && sudo apt install ./hep-data-studio_1.0.1-1_amd64.deb
 ```
 
-Open **HEP Data Studio** from Applications. The first launch downloads 241 MB of verified dependencies for your account. Allow 1.3 GB of free space plus any Ubuntu packages. You can then work offline. No compilation or separate Python installation is required.
+You can also open the DEB in Ubuntu’s graphical package installer. Start **HEP Data Studio** from Applications. The first launch downloads 241 MB of verified dependencies per account. Allow 1.5 GB of free space plus any Ubuntu packages. You can then work offline. No compilation or separate Python installation is required.
 
-[Run from source](#run-locally) · [First analysis](#first-analysis) · [93 exercises](exercises/README.md) · [Field guide](docs/Manual.html) · [Verification](docs/VALIDATION.md) · [Citation](docs/CITING.md)
+**Looking for the historical edition?** This repository's main branch preserves the [1.0.0 source edition](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/tag/v1.0.0) under GPL-3.0-only and its [original Linux installer](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/tag/v1.0.0-linux.1). The automatic source archives on the 1.0.1 release page contain only the public distribution files.
+
+[First analysis](#first-analysis) · [93 exercises](exercises/README.md) · [Field guide](docs/Manual.html) · [Historical source setup](#run-locally) · [Citation](#cite-hep-data-studio)
 
 ![HEP Data Studio fits a synthetic dimuon peak. The lower panel shows signed deviance residuals.](docs/fit.png)
 
@@ -24,7 +28,7 @@ Open **HEP Data Studio** from Applications. The first launch downloads 241 MB of
 
 ## Run locally
 
-To run from source, use a graphical Linux session with CPython 3.12, venv and [Qt system libraries](docs/ENVIRONMENT.md#ubuntu-2404-desktop-libraries). Extract the source archive or clone this repository. From its root directory run
+To run the historical **1.0.0** from source, use a graphical Linux session with CPython 3.12, venv and [Qt system libraries](docs/ENVIRONMENT.md#ubuntu-2404-desktop-libraries). Extract the source archive or clone this repository. From its root directory run
 
 ```bash
 python3.12 -m venv .venv
@@ -81,20 +85,24 @@ A portable study may contain the original input rows. Review its contents before
 - Try the three [self-contained examples](docs/EXAMPLES.md) with simulated or calculated inputs. They require no external data.
 - Press **Shift+F1** or open the downloaded [offline field guide](docs/Manual.html) in a browser. It contains 23 guide sections and 11 worked exercises. Reproducing the numbered exercises requires their separate reference datasets. The three tutorial tables have different values.
 - [Reference mode](docs/ENVIRONMENT.md#optional-reference-inputs) enables the original studies when you have compatible local inputs. The source archive excludes these data, the standalone installer and the Python runtime.
-- Run `.venv/bin/python -IB tests/check.py` to check your installation. See the [verification scope](docs/VALIDATION.md), [distribution guide](docs/DISTRIBUTION.md), [release notes](CHANGELOG.md) and [contributing guidelines](CONTRIBUTING.md).
+- Check 1.0.1 with `/usr/bin/hep-data-studio --self-test`. For the 1.0.0 source edition, run `.venv/bin/python -IB tests/check.py`. See the historical [verification scope](docs/VALIDATION.md), [distribution guide](docs/DISTRIBUTION.md), [release notes](CHANGELOG.md) and [contributing guidelines](CONTRIBUTING.md).
 
 ## Cite HEP Data Studio
 
-**Norero Cárdenas, S.** *HEP Data Studio* (Version 1.0.0) [Computer software]. [GitHub repository](https://github.com/sebastian-norero-cardenas/HEPDataStudio).
+**Native Linux application** · Norero Cárdenas, S. (2027). *HEP Data Studio* (Version 1.0.1, package 1.0.1-1) [Computer software]. [GitHub release](https://github.com/sebastian-norero-cardenas/HEPDataStudio/releases/tag/v1.0.1) · [Citation file](https://github.com/sebastian-norero-cardenas/HEPDataStudio/blob/v1.0.1/CITATION.cff)
+
+**Historical source edition** · Norero Cárdenas, S. *HEP Data Studio* (Version 1.0.0) [Computer software]. [GitHub repository](https://github.com/sebastian-norero-cardenas/HEPDataStudio).
 
 Software author and scientific director · **Sebastián Norero Cárdenas**
 
 Part of the HEP Software Suite.
 
-Use **Cite this repository** on GitHub or see the [citation guide](docs/CITING.md) and [CITATION.cff](CITATION.cff). Record the revision, input provenance and analysis settings alongside your result.
+For the historical source edition, use **Cite this repository** on GitHub or see the [citation guide](docs/CITING.md) and [CITATION.cff](CITATION.cff). Record the revision, input provenance and analysis settings alongside your result.
 
-Original code · [GPL-3.0-only](LICENSE)
+Native 1.0.1 application · [Free-use license](https://github.com/sebastian-norero-cardenas/HEPDataStudio/blob/v1.0.1/LICENSE)
+
+Historical 1.0.0 code · [GPL-3.0-only](LICENSE)
 
 Original manual and exercises · [CC BY 4.0](LICENSES/CC-BY-4.0.txt)
 
-[Licensing scope and attribution](LICENSING.md)
+[Historical source licensing and attribution](LICENSING.md)
